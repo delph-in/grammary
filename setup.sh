@@ -61,7 +61,7 @@ if [[ "$GREW_MATCH" -eq 1 ]]; then
   opam init --bare --no-setup -y
   # Create a switch for this project if one does not exist
   if ! opam switch list --short | grep -q "^grammary$"; then
-    opam switch create grammary 5.2.0
+    opam switch create grammary 5.5.2
   fi
   eval "$(opam switch grammary --set-switch --shell=sh)"
 
@@ -69,7 +69,13 @@ if [[ "$GREW_MATCH" -eq 1 ]]; then
   echo "==> Installing grew and dune via opam"
   opam remote add grew "https://opam.grew.fr" --on-switch grammary 2>/dev/null || true
   opam update --switch grammary -q
-  opam install -y --switch grammary dune dream dep2pictlib grew
+  # The version constraints keep opam from choosing a set that does not
+  # build: conll 1.20.0 needs OCaml 5.5 but does not say so, and without
+  # a lower bound opam may pick a much older grewlib.  The same line
+  # works in an existing switch on OCaml 5.2 (it gives grew 1.21.0).
+  # See "Install grew" in etc/ltdb/doc/grew-match.md.
+  opam install -y --switch grammary dune dream dep2pictlib \
+      'grew>=1.21' 'grewlib>=1.21' 'conll!=1.20.0'
 
   echo
   echo "grew installed. Run compile.sh to build grammars and set up grew-match."
